@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud-Shield — Security & Compliance Auditor by Abdul Hadi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d12;
+    --bg-grid: #0d1117;
+    --panel: #10141b;
+    --panel-2: #141922;
+    --border: #212832;
+    --border-strong: #2c3540;
+    --text: #dbe1e8;
+    --text-dim: #8792a0;
+    --text-faint: #4d5761;
+    --accent: #5b8fd6;
+    --accent-soft: #2a4468;
+    --accent-glow: rgba(91,143,214,0.18);
+    --ok: #4fb87a;
+    --ok-bg: rgba(79,184,122,0.09);
+    --warn: #d4a72c;
+    --warn-bg: rgba(212,167,44,0.09);
+    --radius: 3px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/100% 42px,
+      var(--bg);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px 32px;
+  }
+
+  .wrap{ max-width: 860px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  .brandbar{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-lockup{ line-height: 1; }
+  .brand-eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .brand-eyebrow span{ color: var(--text-faint); }
+  .brand-name{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 6px 0 4px;
+  }
+  .brand-sub{
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .status-pill{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ok);
+    padding-bottom: 4px;
+  }
+  .status-dot{
+    width: 7px; height:7px; border-radius:50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px var(--ok-bg);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  /* ---------- Input row ---------- */
+  .audit-form{
+    margin-top: 22px;
+    display:flex;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px;
+    border-radius: var(--radius);
+  }
+  .audit-form input{
+    flex:1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13.5px;
+    padding: 10px 12px;
+  }
+  .audit-form input::placeholder{ color: var(--text-faint); }
+  .run-btn{
+    background: var(--accent);
+    color: #08111f;
+    border: none;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: 0.02em;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  .run-btn:hover{ background: #6f9ee0; }
+  .run-btn:active{ transform: translateY(1px); }
+
+  /* ---------- Results ---------- */
+  #resultsArea{ margin-top: 30px; }
+  #resultsArea.hidden{ display:none; }
+
+  .summary-row{
+    display:flex;
+    gap: 16px;
+    align-items: stretch;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+  }
+
+  .gauge-block{ display:flex; align-items:center; gap: 18px; }
+  .gauge-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+  .gauge-score{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    fill: var(--text);
+  }
+
+  .stat-divider{ width:1px; background: var(--border); }
+
+  .stat-col{
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 110px;
+  }
+  .stat-num{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .stat-num.pass{ color: var(--ok); }
+  .stat-num.warn{ color: var(--warn); }
+  .stat-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+
+  /* ---------- Breakdown ---------- */
+  .panel{
+    margin-top: 18px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+  .panel-head{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    margin-bottom: 16px;
+  }
+  .panel-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel-title::before{
+    content:"";
+    width: 3px; height: 14px;
+    background: var(--accent);
+    display:inline-block;
+  }
+  .export-btn{
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .export-btn:hover{ border-color: var(--accent); color: var(--accent); }
+
+  .check-row{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap: 16px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+  }
+  .check-row.pass{ border-left-color: var(--ok); background: var(--ok-bg); }
+  .check-row.warn{ border-left-color: var(--warn); background: var(--warn-bg); }
+
+  .check-name{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .check-detail{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 3px;
+  }
+  .check-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+  .check-badge.pass{ color: var(--ok); background: rgba(79,184,122,0.14); }
+  .check-badge.warn{ color: var(--warn); background: rgba(212,167,44,0.14); }
+
+  .placeholder-msg, .error-msg{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+  .placeholder-msg{ color: var(--warn); }
+  .error-msg{ color: #d9756f; }
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display:flex;
+    justify-content: space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.03em;
+  }
+  .site-footer a{ color: var(--text-faint); }
+
+  @media (max-width: 620px){
+    .summary-row{ flex-direction: column; }
+    .stat-divider{ width:100%; height:1px; }
+    .brandbar{ flex-direction: column; align-items:flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <div class="brandbar">
+      <div class="brand-lockup">
+        <div class="brand-eyebrow">abdul-hadi <span>/</span> cloud-shield</div>
+        <div class="brand-name">Cloud-Shield</div>
+        <div class="brand-sub">Defensive security &amp; compliance auditor — v2.0</div>
+      </div>
+      <div class="status-pill"><span class="status-dot"></span>SYSTEM ACTIVE</div>
+    </div>
+
+    <div class="audit-form">
+      <input id="targetInput" type="text" value="https://example.com" placeholder="Enter a public website URL, e.g. https://example.com">
+      <button class="run-btn" onclick="runAudit()">Run Audit</button>
+    </div>
+
+    <div id="resultsArea" class="hidden">
+
+      <div class="summary-row">
+        <div class="gauge-block">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle cx="35" cy="35" r="28" fill="none" stroke="var(--border)" stroke-width="6"/>
+            <circle id="gaugeArc" cx="35" cy="35" r="28" fill="none" stroke="var(--accent)"
+                    stroke-width="6" stroke-linecap="round" stroke-dasharray="0 176"
+                    transform="rotate(-90 35 35)"/>
+            <text id="scoreValue" x="35" y="41" text-anchor="middle" class="gauge-score">0%</text>
+          </svg>
+          <div>
+            <div class="gauge-label">Compliance</div>
+            <div class="gauge-label">Score</div>
+          </div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-col">
+          <div id="passedCount" class="stat-num pass">0</div>
+          <div class="stat-tag">Passed checks</div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-col">
+          <div id="failedCount" class="stat-num warn">0</div>
+          <div class="stat-tag">Failed / warnings</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Audit breakdown</div>
+          <button class="export-btn" onclick="exportReport()">Export JSON report</button>
+        </div>
+        <div id="auditContainer"></div>
+      </div>
+    </div>
+
+    <div class="site-footer">
+      <span>Engineered by Abdul Hadi</span>
+      <span>cloud-shield v2.0</span>
+    </div>
+
+  </div>
+
+<script>
+    let latestAuditData = null;
+
+    // If this HTML is served BY the same Flask app (recommended), window.location.origin
+    // automatically points to the correct backend — local or deployed. If the frontend is
+    // ever hosted separately from the backend, set API_BASE to the backend's full URL instead.
+    const API_BASE = window.location.origin;
+
+    function setGauge(score){
+      const arc = document.getElementById('gaugeArc');
+      const circumference = 2 * Math.PI * 28;
+      const filled = (score / 100) * circumference;
+      arc.setAttribute('stroke-dasharray', `${filled} ${circumference}`);
+      const color = score >= 80 ? 'var(--ok)' : score >= 50 ? 'var(--warn)' : '#d9756f';
+      arc.setAttribute('stroke', color);
+    }
+
+    async function runAudit() {
+      const target = document.getElementById('targetInput').value.trim();
+      const container = document.getElementById('auditContainer');
+      const resultsArea = document.getElementById('resultsArea');
+
+      if (!target) {
+        alert("Please enter a URL to audit.");
+        return;
+      }
+
+      resultsArea.classList.remove('hidden');
+      container.innerHTML = `<p class="placeholder-msg">Auditing ${target} — please wait…</p>`;
+
+      try {
+        const response = await fetch(`${API_BASE}/api/audit-local`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target: target })
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'SUCCESS') {
+          latestAuditData = data;
+
+          const results = data.audit_results;
+          const total = results.length;
+          const passed = results.filter(r => r.status === 'PASS').length;
+          const failed = total - passed;
+          const score = Math.round((passed / total) * 100);
+
+          document.getElementById('scoreValue').textContent = `${score}%`;
+          document.getElementById('passedCount').textContent = passed;
+          document.getElementById('failedCount').textContent = failed;
+          setGauge(score);
+
+          container.innerHTML = results.map(item => `
+            <div class="check-row ${item.status === 'PASS' ? 'pass' : 'warn'}">
+              <div>
+                <div class="check-name">${item.check}</div>
+                <div class="check-detail">${item.details}</div>
+              </div>
+              <span class="check-badge ${item.status === 'PASS' ? 'pass' : 'warn'}">${item.status}</span>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = `<p class="error-msg">${data.message}</p>`;
+        }
+      } catch (err) {
+        container.innerHTML = `<p class="error-msg">Error connecting to the Cloud-Shield API. Make sure app.py is running.</p>`;
+      }
+    }
+
+    function exportReport() {
+      if (!latestAuditData) return;
+      const report = { auditor: "Abdul Hadi", tool: "Cloud-Shield v2.0", ...latestAuditData };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(report, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `cloud_shield_audit_${Date.now()}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+</script>
+</body>
+</html>

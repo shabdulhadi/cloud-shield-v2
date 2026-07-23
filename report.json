@@ -1,0 +1,9 @@
+{
+    "summary": {
+        "total_checks": 3,
+        "failed_checks": 0,
+        "passed_checks": 3,
+        "security_score": 100
+    },
+    "vulnerabilities": []
+}

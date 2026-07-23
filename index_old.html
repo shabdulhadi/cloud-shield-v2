@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud-Shield Security Dashboard</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .cyber-border {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <!-- Header Section -->
+    <div class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center border-b border-gray-800 pb-6">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-blue-500 tracking-wider">🛡️ CLOUD-SHIELD</h1>
+            <p class="text-gray-400 mt-1">Automated Cloud Security Auditor & Compliance Scanner</p>
+        </div>
+        <div class="mt-4 md:mt-0 bg-gray-900 px-4 py-2 rounded cyber-border">
+            <span class="text-green-400 font-bold">SYSTEM STATUS: ACTIVE</span>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Security Score Card -->
+        <div class="bg-gray-900 p-6 rounded-lg cyber-border flex flex-col items-center justify-center">
+            <h3 class="text-gray-400 text-sm font-semibold mb-4">SECURITY SCORE</h3>
+            <div class="relative flex items-center justify-center">
+                <!-- Large radial circle display -->
+                <div id="score-circle" class="w-32 h-32 rounded-full border-8 border-red-500 flex items-center justify-center">
+                    <span id="security-score" class="text-3xl font-bold">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Summary Metrics -->
+        <div class="bg-gray-900 p-6 rounded-lg cyber-border col-span-2 grid grid-cols-3 gap-4 items-center">
+            <div class="text-center">
+                <p class="text-gray-400 text-xs">TOTAL CHECKS</p>
+                <p id="total-checks" class="text-4xl font-bold text-blue-400 mt-2">0</p>
+            </div>
+            <div class="text-center border-l border-r border-gray-800">
+                <p class="text-gray-400 text-xs">PASSED</p>
+                <p id="passed-checks" class="text-4xl font-bold text-green-400 mt-2">0</p>
+            </div>
+            <div class="text-center">
+                <p class="text-gray-400 text-xs">FAILED</p>
+                <p id="failed-checks" class="text-4xl font-bold text-red-500 mt-2">0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vulnerabilities Table -->
+    <div class="max-w-6xl mx-auto bg-gray-900 rounded-lg cyber-border p-6">
+        <h2 class="text-xl font-bold mb-4 text-blue-400">🚨 Detected Vulnerabilities</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-gray-800 text-gray-400 text-sm">
+                        <th class="pb-3">Service</th>
+                        <th class="pb-3">Resource ID</th>
+                        <th class="pb-3">Severity</th>
+                        <th class="pb-3">Vulnerability</th>
+                        <th class="pb-3">Remediation</th>
+                    </tr>
+                </thead>
+                <tbody id="vuln-table-body" class="text-sm">
+                    <!-- Dynamic rows will be inserted here by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Fetch and load the generated report.json file
+        fetch('report.json')
+            .then(response => response.json())
+            .then(data => {
+                // Update metrics
+                document.getElementById('security-score').innerText = `${data.summary.security_score}%`;
+                document.getElementById('total-checks').innerText = data.summary.total_checks;
+                document.getElementById('passed-checks').innerText = data.summary.passed_checks;
+                document.getElementById('failed-checks').innerText = data.summary.failed_checks;
+
+                // Adjust color of score circle based on score
+                const scoreCircle = document.getElementById('score-circle');
+                if (data.summary.security_score > 75) {
+                    scoreCircle.className = "w-32 h-32 rounded-full border-8 border-green-500 flex items-center justify-center";
+                } else if (data.summary.security_score > 40) {
+                    scoreCircle.className = "w-32 h-32 rounded-full border-8 border-yellow-500 flex items-center justify-center";
+                } else {
+                    scoreCircle.className = "w-32 h-32 rounded-full border-8 border-red-500 flex items-center justify-center";
+                }
+
+                // Render vulnerability list
+                const tableBody = document.getElementById('vuln-table-body');
+                if (data.vulnerabilities.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="py-8 text-center text-green-400 font-semibold">
+                                🎉 No vulnerabilities detected! Your cloud is fully secure.
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    data.vulnerabilities.forEach(vuln => {
+                        const row = document.createElement('tr');
+                        row.className = "border-b border-gray-800 hover:bg-gray-800/40 transition";
+                        
+                        const severityColor = vuln.severity === 'CRITICAL' ? 'text-red-500 font-extrabold' : 'text-orange-400 font-bold';
+
+                        row.innerHTML = `
+                            <td class="py-4 font-semibold text-gray-300">${vuln.service}</td>
+                            <td class="py-4 text-blue-300 font-mono text-xs">${vuln.resource_id}</td>
+                            <td class="py-4 ${severityColor}">${vuln.severity}</td>
+                            <td class="py-4 text-gray-100">${vuln.title}</td>
+                            <td class="py-4 text-gray-400 text-xs italic max-w-xs">${vuln.remediation}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error("Error loading the report file:", error);
+                document.getElementById('vuln-table-body').innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-red-500 font-semibold">
+                            ❌ Error: Make sure you ran 'python cloud_shield.py' first to generate report.json.
+                        </td>
+                    </tr>
+                `;
+            });
+    </script>
+</body>
+</html>
