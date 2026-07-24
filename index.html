@@ -3,438 +3,635 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cloud-Shield — Security & Compliance Auditor by Abdul Hadi</title>
+<title>Cloud-Shield — Security Auditor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
-    --bg: #0a0d12;
-    --bg-grid: #0d1117;
-    --panel: #10141b;
-    --panel-2: #141922;
-    --border: #212832;
-    --border-strong: #2c3540;
-    --text: #dbe1e8;
-    --text-dim: #8792a0;
-    --text-faint: #4d5761;
-    --accent: #5b8fd6;
-    --accent-soft: #2a4468;
-    --accent-glow: rgba(91,143,214,0.18);
-    --ok: #4fb87a;
-    --ok-bg: rgba(79,184,122,0.09);
-    --warn: #d4a72c;
-    --warn-bg: rgba(212,167,44,0.09);
-    --radius: 3px;
+    --bg: #08090a;
+    --surface: #111214;
+    --surface-2: #17181b;
+    --border: #232427;
+    --text: #eceeef;
+    --text-muted: #83868c;
+    --accent: #d7ff3f;
+    --accent-dim: rgba(215,255,63,0.10);
+    --accent-ink: #14170a;
+    --pass: #57d67e;
+    --pass-soft: rgba(87,214,126,0.10);
+    --fail: #ff5c73;
+    --fail-soft: rgba(255,92,115,0.10);
+    --warn: #ffb84f;
+    --warn-soft: rgba(255,184,79,0.10);
   }
-
   *{ box-sizing: border-box; }
-
+  html{ scroll-behavior: smooth; }
   body{
     margin:0;
-    background:
-      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/100% 42px,
-      var(--bg);
-    background-color: var(--bg);
+    background: var(--bg);
     color: var(--text);
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
     min-height: 100vh;
-    padding: 48px 24px 32px;
   }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color: inherit; text-decoration: none; }
 
-  .wrap{ max-width: 860px; margin: 0 auto; }
-
-  /* ---------- Header ---------- */
-  .brandbar{
-    display:flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding-bottom: 20px;
+  /* ===== NAV ===== */
+  nav{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(8,9,10,0.85); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
-  .brand-lockup{ line-height: 1; }
-  .brand-eyebrow{
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--accent);
-    text-transform: uppercase;
+  .nav-inner{
+    max-width: 1080px; margin:0 auto; padding: 16px 24px;
+    display:flex; justify-content:space-between; align-items:center;
   }
-  .brand-eyebrow span{ color: var(--text-faint); }
-  .brand-name{
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin: 6px 0 4px;
+  .nav-brand{ display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .nav-glyph{
+    width:32px; height:32px; border-radius:8px; background: var(--accent);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
   }
-  .brand-sub{
-    font-size: 13px;
-    color: var(--text-dim);
+  .nav-brand-text{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px; }
+  .nav-links{ display:flex; gap:6px; align-items:center; }
+  .nav-link{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color: var(--text-muted);
+    padding:8px 14px; border-radius:7px; cursor:pointer; transition: all .15s ease;
   }
-  .status-pill{
-    display:flex;
-    align-items:center;
-    gap: 8px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: var(--ok);
-    padding-bottom: 4px;
-  }
-  .status-dot{
-    width: 7px; height:7px; border-radius:50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 3px var(--ok-bg);
-    animation: pulse 2.2s ease-in-out infinite;
-  }
-  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .nav-link:hover{ color: var(--text); background: var(--surface-2); }
+  .nav-link.active{ color: var(--accent-ink); background: var(--accent); font-weight:700; }
 
-  /* ---------- Input row ---------- */
-  .audit-form{
-    margin-top: 22px;
-    display:flex;
-    gap: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 6px;
-    border-radius: var(--radius);
-  }
-  .audit-form input{
-    flex:1;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13.5px;
-    padding: 10px 12px;
-  }
-  .audit-form input::placeholder{ color: var(--text-faint); }
-  .run-btn{
-    background: var(--accent);
-    color: #08111f;
-    border: none;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600;
-    font-size: 13.5px;
-    letter-spacing: 0.02em;
-    padding: 10px 20px;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background .15s ease;
-  }
-  .run-btn:hover{ background: #6f9ee0; }
-  .run-btn:active{ transform: translateY(1px); }
+  .shell{ max-width: 1080px; margin: 0 auto; padding: 56px 24px 80px; }
+  .page{ display:none; }
+  .page.active{ display:block; animation: fadein .35s ease; }
+  @keyframes fadein{ from{ opacity:0; transform: translateY(6px);} to{ opacity:1; transform:none; } }
 
-  /* ---------- Results ---------- */
-  #resultsArea{ margin-top: 30px; }
-  #resultsArea.hidden{ display:none; }
-
-  .summary-row{
-    display:flex;
-    gap: 16px;
-    align-items: stretch;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 22px 26px;
-  }
-
-  .gauge-block{ display:flex; align-items:center; gap: 18px; }
-  .gauge-label{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
-    color: var(--text-faint);
-    text-transform: uppercase;
-  }
-  .gauge-score{
-    font-family:'Space Grotesk', sans-serif;
-    font-size: 28px;
-    font-weight: 700;
-    fill: var(--text);
-  }
-
-  .stat-divider{ width:1px; background: var(--border); }
-
-  .stat-col{
-    display:flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    min-width: 110px;
-  }
-  .stat-num{
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 26px;
-    font-weight: 700;
-  }
-  .stat-num.pass{ color: var(--ok); }
-  .stat-num.warn{ color: var(--warn); }
-  .stat-tag{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    color: var(--text-faint);
-    text-transform: uppercase;
-  }
-
-  /* ---------- Breakdown ---------- */
-  .panel{
-    margin-top: 18px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 22px 24px;
-  }
-  .panel-head{
-    display:flex;
-    justify-content: space-between;
-    align-items:center;
-    margin-bottom: 16px;
-  }
-  .panel-title{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight: 600;
-    font-size: 15px;
-    color: var(--text);
+  /* ===== HOME ===== */
+  .hero{ padding: 40px 0 56px; border-bottom: 1px solid var(--border); margin-bottom: 48px; }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color: var(--accent);
+    text-transform:uppercase; letter-spacing:0.12em; margin-bottom:16px;
     display:flex; align-items:center; gap:8px;
   }
-  .panel-title::before{
-    content:"";
-    width: 3px; height: 14px;
-    background: var(--accent);
-    display:inline-block;
+  .hero-eyebrow::before{ content:''; width:16px; height:1.5px; background: var(--accent); }
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif; font-size: 44px; font-weight:700; line-height:1.15;
+    margin:0 0 18px; letter-spacing:-0.01em; max-width: 620px;
   }
-  .export-btn{
-    background: transparent;
-    border: 1px solid var(--border-strong);
-    color: var(--text-dim);
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 11.5px;
-    letter-spacing: 0.04em;
-    padding: 7px 14px;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: all .15s ease;
+  .hero p{ color: var(--text-muted); font-size:16px; max-width:560px; line-height:1.6; margin-bottom:28px; }
+  .cta-row{ display:flex; gap:12px; }
+  .btn-primary{
+    background: var(--accent); color: var(--accent-ink); border:none; font-family:'Space Grotesk',sans-serif;
+    font-weight:700; font-size:14px; padding:13px 22px; border-radius:9px; cursor:pointer;
+    transition: transform .12s ease;
   }
+  .btn-primary:hover{ transform: translateY(-1px); }
+  .btn-ghost{
+    background:transparent; border:1px solid var(--border); color: var(--text); font-family:'Space Grotesk',sans-serif;
+    font-weight:600; font-size:14px; padding:13px 22px; border-radius:9px; cursor:pointer;
+  }
+  .btn-ghost:hover{ border-color: var(--accent); color: var(--accent); }
+
+  .feature-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-bottom:48px; }
+  .feature-card{ background: var(--surface); border:1px solid var(--border); border-radius:13px; padding:22px; }
+  .feature-icon{ width:36px; height:36px; margin-bottom:14px; }
+  .feature-title{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; margin-bottom:6px; }
+  .feature-desc{ color: var(--text-muted); font-size:13px; line-height:1.55; }
+
+  .section-label{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; color: var(--text-muted);
+    text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  .section-label .bar{ width:3px; height:14px; background: var(--accent); border-radius:2px; }
+
+  .checks-strip{ background: var(--surface); border:1px solid var(--border); border-radius:13px; padding:24px; margin-bottom:48px; }
+  .checks-list{ display:grid; grid-template-columns: repeat(2, 1fr); gap:10px 24px; margin-top:14px; }
+  .check-chip{ display:flex; align-items:center; gap:10px; font-size:13px; color: var(--text-muted); }
+  .check-chip::before{ content:'›'; color: var(--accent); font-weight:700; }
+
+  /* ===== ABOUT ===== */
+  .about-hero{ margin-bottom:40px; }
+  .about-hero h2{ font-family:'Space Grotesk',sans-serif; font-size:32px; margin:0 0 14px; }
+  .about-hero p{ color: var(--text-muted); font-size:15px; line-height:1.7; max-width:640px; }
+  .about-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom: 40px; }
+  .about-card{ background: var(--surface); border:1px solid var(--border); border-radius:13px; padding:24px; }
+  .about-card h3{ font-family:'Space Grotesk',sans-serif; font-size:16px; margin:0 0 10px; color: var(--accent); }
+  .about-card p{ color: var(--text-muted); font-size:13.5px; line-height:1.6; margin:0; }
+  .creator-card{
+    background: var(--surface); border:1px solid var(--border); border-radius:13px; padding:28px;
+    display:flex; gap:20px; align-items:center;
+  }
+  .creator-avatar{
+    width:64px; height:64px; border-radius:50%; background: linear-gradient(155deg, var(--accent), #6b7a1f);
+    display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif;
+    font-weight:700; font-size:24px; color: var(--accent-ink); flex-shrink:0;
+  }
+  .creator-name{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; }
+  .creator-role{ color: var(--accent); font-family:'JetBrains Mono',monospace; font-size:12px; margin:4px 0 8px; }
+  .creator-bio{ color: var(--text-muted); font-size:13.5px; line-height:1.55; margin:0; }
+
+  /* ===== SCAN ===== */
+  .term{ background: var(--surface); border:1px solid var(--border); border-radius: 12px; overflow:hidden; margin-bottom: 24px; }
+  .term-bar{ display:flex; align-items:center; gap:8px; padding: 10px 14px; border-bottom:1px solid var(--border); background: var(--surface-2); }
+  .term-dot{ width:9px; height:9px; border-radius:50%; background:#3a3b3f; }
+  .term-title{ font-family:'JetBrains Mono',monospace; font-size:11px; color: var(--text-muted); margin-left:8px; }
+  .term-body{ display:flex; gap:10px; padding: 16px; align-items:center; flex-wrap:wrap; }
+  .prompt-sign{ font-family:'JetBrains Mono',monospace; color: var(--accent); font-weight:700; }
+  #targetInput{ flex:1; min-width:160px; background:transparent; border:none; outline:none; color: var(--text); font-family:'JetBrains Mono',monospace; font-size:14px; }
+  #targetInput::placeholder{ color: #4a4d52; }
+  .run-btn{ background: var(--accent); color: var(--accent-ink); border:none; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; padding:10px 18px; border-radius:8px; cursor:pointer; transition: transform .12s ease; }
+  .run-btn:hover{ transform: translateY(-1px); }
+  .run-btn:disabled{ opacity:0.6; cursor:not-allowed; transform:none; }
+  .history-btn{ background:transparent; border:1px solid var(--border); color: var(--text-muted); font-family:'JetBrains Mono',monospace; font-size:12px; padding:9px 14px; border-radius:8px; cursor:pointer; }
+  .history-btn:hover{ border-color: var(--accent); color: var(--accent); }
+
+  #historyPanel{ background: var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:24px; padding: 14px 16px; display:none; }
+  #historyPanel.open{ display:block; }
+  .history-title{ font-family:'JetBrains Mono',monospace; font-size:11px; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; }
+  .history-item{ display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:7px; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12.5px; }
+  .history-item:hover{ background: var(--surface-2); }
+  .history-item .h-meta{ color: var(--text-muted); display:flex; align-items:center; gap:10px; }
+  .history-empty{ color: var(--text-muted); font-size:13px; font-family:'JetBrains Mono',monospace; padding: 6px 2px; }
+
+  #loadingArea{ display:none; padding: 36px 0; text-align:center; }
+  #loadingArea.show{ display:block; }
+  .spinner{ width:34px; height:34px; border-radius:50%; border: 3px solid var(--border); border-top-color: var(--accent); margin: 0 auto 14px; animation: spin 0.8s linear infinite; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .loading-text{ font-family:'JetBrains Mono',monospace; font-size:12.5px; color: var(--text-muted); }
+
+  #resultsArea{ display:none; }
+  #resultsArea.show{ display:block; }
+  .summary-row{ display:grid; grid-template-columns: 1.1fr 1fr 1fr; gap:16px; margin-bottom: 20px; }
+  .summary-card{ background: var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .ring-wrap{ display:flex; align-items:center; gap:16px; }
+  .ring-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; }
+  .ring-score{ font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; }
+  .metric-num{ font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:700; margin-top:6px; }
+  .metric-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; }
+
+  .breakdown{ background: var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .breakdown-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+  .breakdown-title{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px; }
+  .breakdown-title .bar{ width:3px; height:16px; background: var(--accent); border-radius:2px; }
+  .export-buttons{ display:flex; gap:8px; }
+  .export-btn{ background:transparent; border:1px solid var(--border); color: var(--text-muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:8px 12px; border-radius:7px; cursor:pointer; }
   .export-btn:hover{ border-color: var(--accent); color: var(--accent); }
 
-  .check-row{
-    display:flex;
-    justify-content: space-between;
-    align-items:center;
-    gap: 16px;
-    padding: 13px 14px;
-    border: 1px solid var(--border);
-    border-left: 2px solid var(--border-strong);
-    border-radius: var(--radius);
-    margin-bottom: 8px;
-  }
-  .check-row.pass{ border-left-color: var(--ok); background: var(--ok-bg); }
-  .check-row.warn{ border-left-color: var(--warn); background: var(--warn-bg); }
+  .log-line{ display:flex; gap:14px; padding: 14px 4px; border-bottom:1px solid var(--border); }
+  .log-line:last-child{ border-bottom:none; }
+  .rail{ width:3px; border-radius:2px; flex-shrink:0; }
+  .rail.PASS{ background: var(--pass); }
+  .rail.FAIL{ background: var(--fail); }
+  .rail.WARN{ background: var(--warn); }
+  .log-body{ flex:1; min-width:0; }
+  .log-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .log-check{ font-weight:600; font-size:14.5px; }
+  .log-details{ font-family:'JetBrains Mono',monospace; font-size:12px; color: var(--text-muted); margin-top:4px; word-break: break-word; }
+  .badge{ font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; padding:4px 9px; border-radius:6px; flex-shrink:0; }
+  .badge.PASS{ background: var(--pass-soft); color: var(--pass); }
+  .badge.FAIL{ background: var(--fail-soft); color: var(--fail); }
+  .badge.WARN{ background: var(--warn-soft); color: var(--warn); }
+  .fix{ margin-top:8px; font-size:12.5px; color: var(--text-muted); background: var(--surface-2); border-left:2px solid var(--accent); padding:8px 10px; border-radius:0 6px 6px 0; }
+  .fix b{ color: var(--accent); font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; }
+  .error-line{ font-family:'JetBrains Mono',monospace; color: var(--fail); font-size:13.5px; padding: 10px 4px; }
 
-  .check-name{
-    font-family:'IBM Plex Sans', sans-serif;
-    font-weight: 600;
-    font-size: 13.5px;
-    color: var(--text);
+  /* ===== CONTACT ===== */
+  .contact-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+  .contact-card{
+    background: var(--surface); border:1px solid var(--border); border-radius:13px; padding:20px;
+    display:flex; align-items:center; gap:16px; transition: border-color .15s ease, transform .15s ease;
   }
-  .check-detail{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 11.5px;
-    color: var(--text-dim);
-    margin-top: 3px;
+  .contact-card:hover{ border-color: var(--accent); transform: translateY(-2px); }
+  .contact-icon{
+    width:44px; height:44px; border-radius:10px; background: var(--accent-dim);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
   }
-  .check-badge{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    font-weight: 600;
-    padding: 4px 9px;
-    border-radius: var(--radius);
-    white-space: nowrap;
-  }
-  .check-badge.pass{ color: var(--ok); background: rgba(79,184,122,0.14); }
-  .check-badge.warn{ color: var(--warn); background: rgba(212,167,44,0.14); }
+  .contact-icon svg{ width:22px; height:22px; }
+  .contact-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; }
+  .contact-value{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14.5px; margin-top:3px; word-break: break-word; }
 
-  .placeholder-msg, .error-msg{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 13px;
-    padding: 6px 2px;
-  }
-  .placeholder-msg{ color: var(--warn); }
-  .error-msg{ color: #d9756f; }
+  footer{ margin-top:64px; padding-top: 24px; border-top:1px solid var(--border); text-align:center; }
+  .credit{ font-family:'JetBrains Mono',monospace; font-size:12px; color: var(--text-muted); }
+  .credit b{ color: var(--accent); }
 
-  /* ---------- Footer ---------- */
-  .site-footer{
-    margin-top: 30px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    display:flex;
-    justify-content: space-between;
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 11px;
-    color: var(--text-faint);
-    letter-spacing: 0.03em;
-  }
-  .site-footer a{ color: var(--text-faint); }
-
-  @media (max-width: 620px){
-    .summary-row{ flex-direction: column; }
-    .stat-divider{ width:100%; height:1px; }
-    .brandbar{ flex-direction: column; align-items:flex-start; gap: 12px; }
+  @media (max-width: 720px){
+    .feature-grid, .about-grid, .contact-grid{ grid-template-columns: 1fr; }
+    .checks-list{ grid-template-columns: 1fr; }
+    .summary-row{ grid-template-columns: 1fr; }
+    .hero h1{ font-size:32px; }
+    .nav-links{ gap:2px; }
+    .nav-link{ padding:7px 9px; font-size:11px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="wrap">
-
-    <div class="brandbar">
-      <div class="brand-lockup">
-        <div class="brand-eyebrow">abdul-hadi <span>/</span> cloud-shield</div>
-        <div class="brand-name">Cloud-Shield</div>
-        <div class="brand-sub">Defensive security &amp; compliance auditor — v2.0</div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand" onclick="showPage('home')">
+      <div class="nav-glyph">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5V11C4 16 7.5 20.5 12 22C16.5 20.5 20 16 20 11V5L12 2Z" fill="#14170a"/></svg>
       </div>
-      <div class="status-pill"><span class="status-dot"></span>SYSTEM ACTIVE</div>
+      <span class="nav-brand-text">Cloud-Shield</span>
+    </div>
+    <div class="nav-links">
+      <div class="nav-link active" data-page="home" onclick="showPage('home')">Home</div>
+      <div class="nav-link" data-page="about" onclick="showPage('about')">About</div>
+      <div class="nav-link" data-page="scan" onclick="showPage('scan')">Scan Now</div>
+      <div class="nav-link" data-page="contact" onclick="showPage('contact')">Contact</div>
+    </div>
+  </div>
+</nav>
+
+<div class="shell">
+
+  <!-- ================= HOME ================= -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-eyebrow">Defensive Security Auditing</div>
+      <h1>See your website the way an attacker does — before they do.</h1>
+      <p>Cloud-Shield scans any public website's HTTP security posture in seconds — headers, TLS certificate health, cookie flags, CORS configuration, and more — then hands you a prioritized fix list, not just a pass/fail grade.</p>
+      <div class="cta-row">
+        <button class="btn-primary" onclick="showPage('scan')">Run a Scan →</button>
+        <button class="btn-ghost" onclick="showPage('about')">Learn More</button>
+      </div>
     </div>
 
-    <div class="audit-form">
-      <input id="targetInput" type="text" value="https://example.com" placeholder="Enter a public website URL, e.g. https://example.com">
-      <button class="run-btn" onclick="runAudit()">Run Audit</button>
+    <div class="section-label"><span class="bar"></span>Why Cloud-Shield</div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--accent)" stroke-width="1.6"/><path d="M8 12l2.5 2.5L16 9" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="feature-title">Zero setup</div>
+        <div class="feature-desc">Paste any public URL — no signup, no agent to install, no config files to write.</div>
+      </div>
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3z" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <div class="feature-title">SSRF-safe engine</div>
+        <div class="feature-desc">Built-in protection blocks scans of private, internal, or reserved network addresses — safe to run publicly.</div>
+      </div>
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 24 24" fill="none"><path d="M4 19h16M7 15l3-4 3 2 4-6" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="feature-title">Actionable, not academic</div>
+        <div class="feature-desc">Every failed check ships with a plain-language fix, plus JSON and PDF exports for your records.</div>
+      </div>
     </div>
 
-    <div id="resultsArea" class="hidden">
+    <div class="checks-strip">
+      <div class="section-label" style="margin-bottom:0;"><span class="bar"></span>What gets checked</div>
+      <div class="checks-list">
+        <div class="check-chip">Content-Security-Policy</div>
+        <div class="check-chip">Strict-Transport-Security (HSTS)</div>
+        <div class="check-chip">X-Frame-Options / Clickjacking</div>
+        <div class="check-chip">X-Content-Type-Options</div>
+        <div class="check-chip">Referrer-Policy</div>
+        <div class="check-chip">Permissions-Policy</div>
+        <div class="check-chip">Cross-Origin-Opener-Policy</div>
+        <div class="check-chip">CORS wildcard misconfiguration</div>
+        <div class="check-chip">Cookie flags (Secure / HttpOnly / SameSite)</div>
+        <div class="check-chip">SSL/TLS certificate expiry</div>
+        <div class="check-chip">HTTP → HTTPS enforcement</div>
+        <div class="check-chip">Server response time</div>
+      </div>
+    </div>
+  </div>
 
+  <!-- ================= ABOUT ================= -->
+  <div class="page" id="page-about">
+    <div class="about-hero">
+      <h2>About Cloud-Shield</h2>
+      <p>Cloud-Shield is a defensive web security auditing tool built to make OWASP-aligned header and TLS checks accessible to anyone — developers, students, and site owners who want a quick, honest read on their security posture without running a heavyweight enterprise scanner.</p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>What it does</h3>
+        <p>Cloud-Shield sends a safe, read-only request to any public URL you provide and inspects the response for the security headers, TLS configuration, and cookie flags that OWASP recommends. Nothing is stored on our side beyond your own local scan history.</p>
+      </div>
+      <div class="about-card">
+        <h3>What it doesn't do</h3>
+        <p>It does not scan private networks, brute-force anything, or attempt exploitation. It only reads publicly-served HTTP responses — the same information your browser already receives.</p>
+      </div>
+    </div>
+
+    <div class="section-label"><span class="bar"></span>Built by</div>
+    <div class="creator-card">
+      <div class="creator-avatar">AH</div>
+      <div>
+        <div class="creator-name">Abdul Hadi</div>
+        <div class="creator-role">Creator of Cloud-Shield</div>
+        <p class="creator-bio">Security-focused developer building practical, no-nonsense tools for auditing and hardening web applications. Find more of his work and write-ups through the links on the Contact page.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCAN ================= -->
+  <div class="page" id="page-scan">
+    <div class="section-label"><span class="bar"></span>Run a Scan</div>
+    <div class="term">
+      <div class="term-bar">
+        <div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div>
+        <span class="term-title">cloud-shield — scan session</span>
+      </div>
+      <div class="term-body">
+        <span class="prompt-sign">&gt;</span>
+        <input id="targetInput" type="text" value="https://example.com" placeholder="Enter any public URL to audit..." />
+        <button class="history-btn" onclick="toggleHistory()">History</button>
+        <button class="run-btn" id="runBtn" onclick="runAudit()">Run Audit</button>
+      </div>
+    </div>
+
+    <div id="historyPanel">
+      <div class="history-title">Recent Scans</div>
+      <div id="historyList"></div>
+    </div>
+
+    <div id="loadingArea">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Running security checks...</div>
+    </div>
+
+    <div id="resultsArea">
       <div class="summary-row">
-        <div class="gauge-block">
+        <div class="summary-card ring-wrap">
           <svg width="70" height="70" viewBox="0 0 70 70">
-            <circle cx="35" cy="35" r="28" fill="none" stroke="var(--border)" stroke-width="6"/>
-            <circle id="gaugeArc" cx="35" cy="35" r="28" fill="none" stroke="var(--accent)"
-                    stroke-width="6" stroke-linecap="round" stroke-dasharray="0 176"
+            <circle cx="35" cy="35" r="30" fill="none" stroke="var(--border)" stroke-width="7"/>
+            <circle id="scoreRing" cx="35" cy="35" r="30" fill="none" stroke="var(--accent)" stroke-width="7"
+                    stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"
                     transform="rotate(-90 35 35)"/>
-            <text id="scoreValue" x="35" y="41" text-anchor="middle" class="gauge-score">0%</text>
           </svg>
           <div>
-            <div class="gauge-label">Compliance</div>
-            <div class="gauge-label">Score</div>
+            <div class="ring-label">Compliance</div>
+            <div class="ring-score"><span id="scoreValue">0%</span></div>
           </div>
         </div>
-
-        <div class="stat-divider"></div>
-
-        <div class="stat-col">
-          <div id="passedCount" class="stat-num pass">0</div>
-          <div class="stat-tag">Passed checks</div>
+        <div class="summary-card" style="text-align:center;">
+          <div class="metric-label">Passed</div>
+          <div class="metric-num" id="passedCount" style="color:var(--pass)">0</div>
         </div>
-
-        <div class="stat-divider"></div>
-
-        <div class="stat-col">
-          <div id="failedCount" class="stat-num warn">0</div>
-          <div class="stat-tag">Failed / warnings</div>
+        <div class="summary-card" style="text-align:center;">
+          <div class="metric-label">Failed / Warnings</div>
+          <div class="metric-num" id="failedCount" style="color:var(--warn)">0</div>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Audit breakdown</div>
-          <button class="export-btn" onclick="exportReport()">Export JSON report</button>
+      <div class="breakdown">
+        <div class="breakdown-head">
+          <div class="breakdown-title"><span class="bar"></span>Audit Breakdown</div>
+          <div class="export-buttons">
+            <button class="export-btn" onclick="exportJSON()">↧ JSON</button>
+            <button class="export-btn" onclick="exportPDF()">↧ PDF</button>
+          </div>
         </div>
         <div id="auditContainer"></div>
       </div>
     </div>
-
-    <div class="site-footer">
-      <span>Engineered by Abdul Hadi</span>
-      <span>cloud-shield v2.0</span>
-    </div>
-
   </div>
 
+  <!-- ================= CONTACT ================= -->
+  <div class="page" id="page-contact">
+    <div class="section-label"><span class="bar"></span>Get in touch</div>
+    <div class="about-hero" style="margin-bottom:24px;">
+      <h2 style="font-size:26px;">Contact</h2>
+      <p style="margin:0;">Questions, feedback, or collaboration ideas — reach out through any of these.</p>
+    </div>
+
+    <div class="contact-grid">
+      <a class="contact-card" href="mailto:ah5672758@gmail.com">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="var(--accent)" stroke-width="1.6"/><path d="M3 7l9 6 9-6" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><div class="contact-label">Email</div><div class="contact-value">ah5672758@gmail.com</div></div>
+      </a>
+
+      <a class="contact-card" href="https://www.linkedin.com/in/abdul-hadi-0094402a4" target="_blank" rel="noopener">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="var(--accent)" stroke-width="1.6"/><circle cx="8" cy="8.5" r="1.3" fill="var(--accent)"/><path d="M8 11.5v6M12 11.5v6M12 14c0-1.5 1-2.5 2.3-2.5s2.2 1 2.2 2.5v3.5" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div><div class="contact-label">LinkedIn</div><div class="contact-value">Abdul Hadi</div></div>
+      </a>
+
+      <a class="contact-card" href="https://github.com/shabdulhadi" target="_blank" rel="noopener">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.3-3.4-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.4 4.6-4.6 4.9.3.3.6.9.6 1.8v2.6c0 .3.2.6.7.5 4-1.3 6.8-5.1 6.8-9.6C22 6.6 17.5 2 12 2z" fill="var(--accent)"/></svg></div>
+        <div><div class="contact-label">GitHub</div><div class="contact-value">shabdulhadi</div></div>
+      </a>
+
+      <a class="contact-card" href="https://medium.com/@abdulhadi.200704" target="_blank" rel="noopener">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="7" cy="12" r="4.2" stroke="var(--accent)" stroke-width="1.6"/><ellipse cx="16" cy="12" rx="2.6" ry="4.2" stroke="var(--accent)" stroke-width="1.6"/><ellipse cx="21" cy="12" rx="1" ry="4.2" stroke="var(--accent)" stroke-width="1.6"/></svg></div>
+        <div><div class="contact-label">Medium</div><div class="contact-value">@abdulhadi.200704</div></div>
+      </a>
+
+      <a class="contact-card" href="https://tryhackme.com/p/ah5672758" target="_blank" rel="noopener">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3z" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 12l1.8 1.8L15 10" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><div class="contact-label">TryHackMe</div><div class="contact-value">ah5672758</div></div>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="credit">Cloud-Shield — designed &amp; built by <b>Abdul Hadi</b></div>
+  </footer>
+</div>
+
 <script>
-    let latestAuditData = null;
+let latestAuditData = null;
+const API_BASE = window.location.origin;
+const HISTORY_KEY = "cloud_shield_history";
 
-    // If this HTML is served BY the same Flask app (recommended), window.location.origin
-    // automatically points to the correct backend — local or deployed. If the frontend is
-    // ever hosted separately from the backend, set API_BASE to the backend's full URL instead.
-    const API_BASE = window.location.origin;
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.page === name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
-    function setGauge(score){
-      const arc = document.getElementById('gaugeArc');
-      const circumference = 2 * Math.PI * 28;
-      const filled = (score / 100) * circumference;
-      arc.setAttribute('stroke-dasharray', `${filled} ${circumference}`);
-      const color = score >= 80 ? 'var(--ok)' : score >= 50 ? 'var(--warn)' : '#d9756f';
-      arc.setAttribute('stroke', color);
+function getHistory(){
+  try{ return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  catch(e){ return []; }
+}
+
+function saveToHistory(entry){
+  const history = getHistory();
+  history.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 12)));
+  renderHistory();
+}
+
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  const history = getHistory();
+  if(history.length === 0){
+    list.innerHTML = `<div class="history-empty">No scans yet — run your first audit above.</div>`;
+    return;
+  }
+  list.innerHTML = history.map((h, i) => `
+    <div class="history-item" onclick="loadFromHistory(${i})">
+      <span>${h.target}</span>
+      <span class="h-meta"><span>${h.score}%</span><span>${h.time}</span></span>
+    </div>
+  `).join('');
+}
+
+function loadFromHistory(index){
+  const history = getHistory();
+  const entry = history[index];
+  if(!entry) return;
+  document.getElementById('targetInput').value = entry.target;
+  renderResults({ status:'SUCCESS', target: entry.target, audit_results: entry.audit_results });
+  document.getElementById('historyPanel').classList.remove('open');
+}
+
+function toggleHistory(){
+  renderHistory();
+  document.getElementById('historyPanel').classList.toggle('open');
+}
+
+async function runAudit(){
+  const target = document.getElementById('targetInput').value.trim();
+  const runBtn = document.getElementById('runBtn');
+  const loadingArea = document.getElementById('loadingArea');
+  const resultsArea = document.getElementById('resultsArea');
+  const loadingText = document.getElementById('loadingText');
+
+  if(!target){ alert("Please enter a URL to audit."); return; }
+
+  resultsArea.classList.remove('show');
+  loadingArea.classList.add('show');
+  runBtn.disabled = true;
+
+  const messages = ["Resolving target host...", "Reading response headers...", "Checking TLS certificate...", "Scoring compliance..."];
+  let mi = 0;
+  const cycle = setInterval(() => { loadingText.innerText = messages[mi % messages.length]; mi++; }, 700);
+
+  try{
+    const response = await fetch(`${API_BASE}/api/audit-local`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target })
+    });
+    const data = await response.json();
+
+    clearInterval(cycle);
+    loadingArea.classList.remove('show');
+    runBtn.disabled = false;
+
+    if(data.status === 'SUCCESS'){
+      renderResults(data);
+      const total = data.audit_results.length;
+      const passed = data.audit_results.filter(r => r.status === 'PASS').length;
+      const score = Math.round((passed/total)*100);
+      saveToHistory({
+        target: data.target,
+        score,
+        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+        audit_results: data.audit_results
+      });
+    } else {
+      resultsArea.classList.add('show');
+      document.querySelector('.summary-row').style.display = 'none';
+      document.getElementById('auditContainer').innerHTML = `<div class="error-line">✕ ${data.message}</div>`;
     }
+  } catch(err){
+    clearInterval(cycle);
+    loadingArea.classList.remove('show');
+    runBtn.disabled = false;
+    resultsArea.classList.add('show');
+    document.querySelector('.summary-row').style.display = 'none';
+    document.getElementById('auditContainer').innerHTML = `<div class="error-line">✕ Could not reach the Cloud-Shield API. Make sure app.py is running.</div>`;
+  }
+}
 
-    async function runAudit() {
-      const target = document.getElementById('targetInput').value.trim();
-      const container = document.getElementById('auditContainer');
-      const resultsArea = document.getElementById('resultsArea');
+function renderResults(data){
+  latestAuditData = data;
+  const resultsArea = document.getElementById('resultsArea');
+  const container = document.getElementById('auditContainer');
+  resultsArea.classList.add('show');
+  document.querySelector('.summary-row').style.display = 'grid';
 
-      if (!target) {
-        alert("Please enter a URL to audit.");
-        return;
-      }
+  const results = data.audit_results;
+  const total = results.length;
+  const passed = results.filter(r => r.status === 'PASS').length;
+  const failed = total - passed;
+  const score = Math.round((passed/total)*100);
 
-      resultsArea.classList.remove('hidden');
-      container.innerHTML = `<p class="placeholder-msg">Auditing ${target} — please wait…</p>`;
+  document.getElementById('scoreValue').innerText = `${score}%`;
+  document.getElementById('passedCount').innerText = passed;
+  document.getElementById('failedCount').innerText = failed;
 
-      try {
-        const response = await fetch(`${API_BASE}/api/audit-local`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ target: target })
-        });
+  const ring = document.getElementById('scoreRing');
+  const circumference = 188.5;
+  const offset = circumference - (score/100)*circumference;
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = score >= 70 ? 'var(--pass)' : score >= 40 ? 'var(--warn)' : 'var(--fail)';
 
-        const data = await response.json();
+  container.innerHTML = results.map(item => `
+    <div class="log-line">
+      <div class="rail ${item.status}"></div>
+      <div class="log-body">
+        <div class="log-top">
+          <div>
+            <div class="log-check">${item.check}</div>
+            <div class="log-details">${item.details}</div>
+          </div>
+          <span class="badge ${item.status}">${item.status}</span>
+        </div>
+        ${item.recommendation ? `<div class="fix"><b>Fix →</b> ${item.recommendation}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
 
-        if (data.status === 'SUCCESS') {
-          latestAuditData = data;
+function exportJSON(){
+  if(!latestAuditData) return;
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(latestAuditData, null, 2));
+  const a = document.createElement('a');
+  a.setAttribute("href", dataStr);
+  a.setAttribute("download", `cloud_shield_audit_${Date.now()}.json`);
+  document.body.appendChild(a); a.click(); a.remove();
+}
 
-          const results = data.audit_results;
-          const total = results.length;
-          const passed = results.filter(r => r.status === 'PASS').length;
-          const failed = total - passed;
-          const score = Math.round((passed / total) * 100);
+function exportPDF(){
+  if(!latestAuditData) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const results = latestAuditData.audit_results;
+  const total = results.length;
+  const passed = results.filter(r => r.status === 'PASS').length;
+  const score = Math.round((passed/total)*100);
 
-          document.getElementById('scoreValue').textContent = `${score}%`;
-          document.getElementById('passedCount').textContent = passed;
-          document.getElementById('failedCount').textContent = failed;
-          setGauge(score);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text("Cloud-Shield Security Audit Report", 14, 20);
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Target: ${latestAuditData.target}`, 14, 30);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 36);
+  doc.text(`Compliance Score: ${score}%  |  Passed: ${passed}  |  Failed/Warnings: ${total - passed}`, 14, 42);
 
-          container.innerHTML = results.map(item => `
-            <div class="check-row ${item.status === 'PASS' ? 'pass' : 'warn'}">
-              <div>
-                <div class="check-name">${item.check}</div>
-                <div class="check-detail">${item.details}</div>
-              </div>
-              <span class="check-badge ${item.status === 'PASS' ? 'pass' : 'warn'}">${item.status}</span>
-            </div>
-          `).join('');
-        } else {
-          container.innerHTML = `<p class="error-msg">${data.message}</p>`;
-        }
-      } catch (err) {
-        container.innerHTML = `<p class="error-msg">Error connecting to the Cloud-Shield API. Make sure app.py is running.</p>`;
-      }
+  let y = 55;
+  results.forEach((item, i) => {
+    if(y > 265){ doc.addPage(); y = 20; }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text(`${i+1}. ${item.check} — ${item.status}`, 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const detailsLines = doc.splitTextToSize(item.details, 180);
+    doc.text(detailsLines, 14, y);
+    y += detailsLines.length * 5 + 2;
+    if(item.recommendation){
+      const fixLines = doc.splitTextToSize(`Fix: ${item.recommendation}`, 180);
+      doc.setTextColor(120, 130, 20);
+      doc.text(fixLines, 14, y);
+      doc.setTextColor(0,0,0);
+      y += fixLines.length * 5 + 4;
+    } else {
+      y += 4;
     }
+  });
 
-    function exportReport() {
-      if (!latestAuditData) return;
-      const report = { auditor: "Abdul Hadi", tool: "Cloud-Shield v2.0", ...latestAuditData };
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(report, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `cloud_shield_audit_${Date.now()}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    }
+  doc.save(`cloud_shield_report_${Date.now()}.pdf`);
+}
+
+renderHistory();
 </script>
 </body>
 </html>
+
